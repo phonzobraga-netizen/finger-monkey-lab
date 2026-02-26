@@ -1,0 +1,91 @@
+{
+  "request": {
+    "shape": {
+      "type": "string",
+      "sessionId": "string",
+      "payload": "object"
+    },
+    "types": [
+      "INIT",
+      "FRAME",
+      "STOP",
+      "PING",
+      "FEEDBACK",
+      "GET_LEARNING_STATUS",
+      "SET_LEARNING_ENABLED",
+      "EXPORT_LEARNING_SNAPSHOT"
+    ]
+  },
+  "response": {
+    "shape": {
+      "type": "string",
+      "sessionId": "string|null",
+      "payload": "object"
+    },
+    "types": [
+      "READY",
+      "RESULT",
+      "STATE",
+      "ERROR",
+      "HEALTH",
+      "PONG",
+      "MODEL_STATUS",
+      "LEARNING_STATUS",
+      "TRAIN_STATUS"
+    ]
+  },
+  "resultPayload": {
+    "ts": "number",
+    "frameId": "number",
+    "source": "string",
+    "handCount": "number",
+    "hands": [
+      {
+        "landmarks": [
+          {
+            "x": "number",
+            "y": "number",
+            "z": "number"
+          }
+        ]
+      }
+    ],
+    "face": {
+      "score": "number",
+      "bboxNorm": {
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number"
+      },
+      "centerNorm": {
+        "x": "number",
+        "y": "number"
+      },
+      "mouthNorm": {
+        "x": "number",
+        "y": "number"
+      },
+      "sizeNorm": "number"
+    },
+    "confidence": "number",
+    "modelReady": "boolean",
+    "inferenceModelVersion": "string",
+    "featureVectorHash": "string",
+    "decisionId": "string",
+    "ruleScores": "object",
+    "onlineScores": "object",
+    "periodicScores": "object",
+    "fusedScores": "object",
+    "quality": {
+      "frameStaleMs": "number",
+      "blurScore": "number",
+      "brightnessScore": "number",
+      "handPresenceAgeMs": "number",
+      "facePresenceAgeMs": "number"
+    },
+    "latencyMs": "number",
+    "droppedFrames": "number",
+    "recoveryState": "string"
+  }
+}

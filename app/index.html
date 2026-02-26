@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monkers</title>
+    <link rel="stylesheet" href="./src/styles/app.css">
+    <script src="../node_modules/@mediapipe/hands/hands.js"></script>
+    <script src="../node_modules/@mediapipe/face_detection/face_detection.js"></script>
+    <script src="../node_modules/@mediapipe/drawing_utils/drawing_utils.js"></script>
+  </head>
+  <body>
+    <section id="home-page" class="home-page" aria-label="Welcome">
+      <div class="home-card">
+        <img id="home-banner" class="home-banner" src="./public/branding/banner.jpg" alt="Monkers banner">
+        <div class="home-content">
+          <img id="home-logo" class="home-logo" src="./public/branding/logo.jpg" alt="Monkers logo">
+          <h1>Monkers</h1>
+          <p>Use simple hand gestures to switch previews instantly.</p>
+          <label class="remember-row">
+            <input id="home-remember-toggle" type="checkbox">
+            Don't show this welcome screen again
+          </label>
+          <button id="enter-btn" type="button">Enter App</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="app-shell">
+      <header class="hero">
+        <img id="hero-logo" class="hero-logo" src="./public/branding/logo.jpg" alt="Monkers logo">
+        <div class="hero-copy">
+          <h2>Monkers</h2>
+          <p>Gesture-powered preview switching</p>
+        </div>
+      </header>
+
+      <section class="stage-card" aria-label="Camera stage">
+        <div id="mirror-stage" class="mirror-stage">
+          <video id="input-video" autoplay playsinline muted></video>
+          <canvas id="overlay-canvas"></canvas>
+          <div id="mini-window-host" class="mini-window-host"></div>
+          <div id="startup-overlay" class="startup-overlay hidden" aria-live="polite">
+            <div id="startup-text" class="startup-text">Preparing camera...</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="control-card" aria-label="Controls">
+        <div class="button-row">
+          <button id="start-btn" type="button">Start</button>
+          <button id="stop-btn" type="button" disabled>Stop</button>
+        </div>
+        <button id="settings-btn" class="settings-btn" type="button">Settings</button>
+
+        <div class="status-card">
+          <div class="status-line">
+            <span class="status-label">Status</span>
+            <span id="tracking-value" class="status-value">Idle</span>
+          </div>
+          <div class="status-line">
+            <span class="status-label">Current gesture</span>
+            <span id="active-value" class="status-value">None</span>
+          </div>
+        </div>
+
+        <p id="status-message" class="status-message">Press Start to begin.</p>
+      </aside>
+    </main>
+
+    <section id="settings-sheet" class="modal-sheet hidden" aria-label="Settings">
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <h3>Settings</h3>
+          <button id="settings-close-btn" type="button">Close</button>
+        </div>
+
+        <div class="control-row">
+          <label for="camera-select">Camera</label>
+          <select id="camera-select"></select>
+        </div>
+
+        <div class="toggle-row">
+          <label for="sound-toggle">Sound cues</label>
+          <input id="sound-toggle" type="checkbox" checked>
+        </div>
+
+        <div class="toggle-row">
+          <label for="learning-toggle">On-device learning</label>
+          <input id="learning-toggle" type="checkbox" checked>
+        </div>
+
+        <p class="privacy-note">Learning runs locally on this device only.</p>
+
+        <button id="support-export-btn" type="button">Export Support Pack</button>
+        <p id="support-status" class="support-status">No support pack exported yet.</p>
+
+        <p class="version-row">Version: <span id="app-version-value">unknown</span></p>
+      </div>
+    </section>
+
+    <section id="onboarding-tour" class="modal-sheet hidden" aria-label="Quick tour">
+      <div class="sheet-card tour-card">
+        <h3 id="tour-step-title">Enable Camera</h3>
+        <p id="tour-step-body">Allow camera access when prompted.</p>
+        <div class="button-row">
+          <button id="tour-next-btn" type="button">Next</button>
+          <button id="tour-skip-btn" type="button">Skip</button>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

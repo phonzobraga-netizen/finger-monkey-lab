@@ -1,0 +1,80 @@
+{
+  "exportedAt": 1771643484777,
+  "app": {
+    "profile": "consumer",
+    "version": "1.0.0"
+  },
+  "os": {
+    "platform": "win32",
+    "release": "10.0.26100",
+    "arch": "x64",
+    "cpuCount": 12,
+    "totalMemoryMb": 7931
+  },
+  "health": {
+    "sessionId": null,
+    "state": "cold_start",
+    "running": false,
+    "fatal": false,
+    "queueDepth": 0,
+    "droppedFrames": 0,
+    "restartCount": 0,
+    "lastErrorCode": "",
+    "lastLatencyMs": 0,
+    "lastPipelineSource": "none",
+    "lastHealthAt": 0,
+    "lastResultAt": 0,
+    "modelReady": false,
+    "modelMode": "unknown",
+    "modelVersion": "none",
+    "learningEnabled": true
+  },
+  "learning": {
+    "enabled": true,
+    "onlineUpdates": 0,
+    "periodicTrainRuns": 0,
+    "modelVersion": "none"
+  },
+  "settings": {
+    "selectedCameraId": "d102641d02837634fa9fd3d0610d44d9408709f65f2539856e4949b227516f3c",
+    "soundEnabled": true,
+    "learningEnabled": true,
+    "startupState": "error",
+    "startupTimeline": [
+      {
+        "ts": 1771643478749,
+        "state": "preparing_camera",
+        "message": "Preparing camera..."
+      },
+      {
+        "ts": 1771643478750,
+        "state": "error",
+        "message": "Camera setup failed"
+      }
+    ],
+    "mappedGestures": [
+      "two_middle_fingers",
+      "finger_in_mouth",
+      "index_finger_up"
+    ],
+    "ignoredUnknownAssets": 0,
+    "sourceLabel": "root_meme_dir",
+    "localEvents": [
+      {
+        "ts": 1771643458799,
+        "level": "error",
+        "source": "startup",
+        "code": "unknown",
+        "message": "We couldn't start the camera.",
+        "recoverable": false,
+        "meta": {
+          "action": "Close apps using your camera and try again."
+        },
+        "count": 3,
+        "firstSeen": 1771643458799,
+        "lastSeen": 1771643478750
+      }
+    ]
+  },
+  "events": []
+}

@@ -1,0 +1,29 @@
+{
+  "exportedAt": 1771636447739,
+  "learningStatus": {
+    "enabled": true,
+    "onlineUpdates": 3,
+    "periodicTrainRuns": 0,
+    "feedbackCount": 1,
+    "modelVersion": "online-3-periodic-0",
+    "lastTrainStatus": {},
+    "dbSummary": {
+      "sessions": 1,
+      "detections": 1,
+      "features": 1,
+      "feedback": 1,
+      "model_snapshots": 0,
+      "errors": 0
+    },
+    "ts": 1771636447739
+  },
+  "modelStatus": {
+    "ready": true,
+    "mode": "mediapipe_cpu",
+    "modelMode": "mediapipe_cpu",
+    "code": "",
+    "message": "",
+    "modelVersion": "online-3-periodic-0",
+    "ts": 1771636447739
+  }
+}

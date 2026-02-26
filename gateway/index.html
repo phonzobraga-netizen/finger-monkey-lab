@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monkers Gateway</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <h1>Monkers Gateway</h1>
+        <p id="api-base-text">API: --</p>
+      </header>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Tracker Health</h2>
+          <pre id="health-json">Loading...</pre>
+        </article>
+        <article class="card">
+          <h2>Learning Status</h2>
+          <pre id="learning-json">Loading...</pre>
+        </article>
+        <article class="card wide">
+          <h2>Recent Events</h2>
+          <pre id="events-json">Loading...</pre>
+        </article>
+      </section>
+    </main>
+
+    <script type="module">
+      const apiBase = window.gatewayAPI?.getApiBase?.() || "";
+      const apiText = document.getElementById("api-base-text");
+      const healthPre = document.getElementById("health-json");
+      const learningPre = document.getElementById("learning-json");
+      const eventsPre = document.getElementById("events-json");
+
+      apiText.textContent = `API: ${apiBase || "unavailable"}`;
+
+      async function loadJson(path, fallback) {
+        if (!apiBase) return fallback;
+        try {
+          const res = await fetch(`${apiBase}${path}`, { cache: "no-store" });
+          if (!res.ok) return fallback;
+          return await res.json();
+        } catch {
+          return fallback;
+        }
+      }
+
+      async function refresh() {
+        const [health, learning, events] = await Promise.all([
+          loadJson("/api/health", { ok: false }),
+          loadJson("/api/learning", { ok: false }),
+          loadJson("/api/events?limit=200", { ok: false })
+        ]);
+        healthPre.textContent = JSON.stringify(health, null, 2);
+        learningPre.textContent = JSON.stringify(learning, null, 2);
+        eventsPre.textContent = JSON.stringify(events, null, 2);
+      }
+
+      refresh();
+      setInterval(refresh, 1200);
+    </script>
+  </body>
+</html>

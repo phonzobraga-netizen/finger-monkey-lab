@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monkers</title>
+    <link rel="stylesheet" href="./src/styles/app.dev.css">
+    <script src="../node_modules/@mediapipe/hands/hands.js"></script>
+    <script src="../node_modules/@mediapipe/face_detection/face_detection.js"></script>
+    <script src="../node_modules/@mediapipe/drawing_utils/drawing_utils.js"></script>
+  </head>
+  <body>
+    <div class="app-bg"></div>
+
+    <section id="home-page" class="home-page" aria-label="Home">
+      <div class="home-card">
+        <img id="home-banner" class="home-banner" src="./public/branding/banner.jpg" alt="Monkers banner">
+        <div class="home-content">
+          <img id="home-logo" class="home-logo" src="./public/branding/logo.jpg" alt="Monkers logo">
+          <h1>Monkers</h1>
+          <p>Simple workflow: map gestures, calibrate, then let Monkers switch previews instantly.</p>
+          <label class="remember-row">
+            <input id="home-remember-toggle" type="checkbox">
+            Don't show this home page again
+          </label>
+          <button id="enter-btn" type="button">Enter Monkers</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="app-shell">
+      <header class="hero">
+        <div class="hero-brand">
+          <img id="hero-logo" class="hero-logo" src="./public/branding/logo.jpg" alt="Monkers logo">
+          <div class="hero-copy">
+            <h2>MONKERS</h2>
+            <p>Reliable gesture switching with live diagnostics.</p>
+            <div class="hero-chips">
+              <span>Single preview window</span>
+              <span>Confidence bars</span>
+              <span>Crash-safe tracking</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="camera-card" aria-label="Tracking stage">
+        <div id="mirror-stage" class="mirror-stage">
+          <video id="input-video" autoplay playsinline muted></video>
+          <canvas id="overlay-canvas"></canvas>
+          <div id="mini-window-host" class="mini-window-host"></div>
+        </div>
+      </section>
+
+      <aside class="control-card" aria-label="Controls">
+        <div class="control-row">
+          <label for="camera-select">Camera</label>
+          <select id="camera-select"></select>
+        </div>
+
+        <div class="control-row buttons">
+          <button id="refresh-btn" type="button">Refresh</button>
+          <button id="start-btn" type="button">Start</button>
+          <button id="stop-btn" type="button" disabled>Stop</button>
+        </div>
+
+        <div class="control-row buttons">
+          <button id="calibrate-btn" type="button">Calibrate</button>
+          <button id="tutorial-btn" type="button">Tutorial</button>
+          <button id="clear-history-btn" type="button">Clear History</button>
+        </div>
+
+        <div class="control-row single-action">
+          <button id="export-diagnostics-btn" type="button">Export Diagnostics</button>
+        </div>
+
+        <div class="control-row single-action">
+          <button id="open-gateway-btn" type="button">Open Gateway App</button>
+        </div>
+
+        <div class="control-row toggle-row">
+          <label for="debug-toggle">Skeleton Debug</label>
+          <input id="debug-toggle" type="checkbox" checked>
+        </div>
+
+        <div class="control-row toggle-row">
+          <label for="verbose-toggle">Verbose Debug</label>
+          <input id="verbose-toggle" type="checkbox">
+        </div>
+
+        <div class="control-row toggle-row">
+          <label for="sound-toggle">Sound Cues</label>
+          <input id="sound-toggle" type="checkbox" checked>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="status-label">Tracking</span>
+            <span id="tracking-value">idle</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Hands</span>
+            <span id="hand-count-value">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Candidate</span>
+            <span id="candidate-value">none</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Active</span>
+            <span id="active-value">none</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Hold</span>
+            <span id="hold-value">0 ms</span>
+          </div>
+        </div>
+
+        <div class="debug-strip" id="debug-strip">
+          <div class="status-item">
+            <span class="status-label">Top Confidence</span>
+            <span id="top-confidence-value">0.00</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Release Timer</span>
+            <span id="release-timer-value">0 ms</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Source</span>
+            <span id="asset-source-value">--</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Face</span>
+            <span id="face-value">none</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Mouth Proximity</span>
+            <span id="mouth-proximity-value">0.00</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Confidence Gap</span>
+            <span id="confidence-gap-value">0.00</span>
+          </div>
+        </div>
+
+        <div class="confidence-grid">
+          <h3>Live Confidence</h3>
+          <div class="confidence-row">
+            <label>Finger In Mouth</label>
+            <div class="confidence-track"><span id="bar-finger-in-mouth"></span></div>
+            <span id="conf-finger-in-mouth">0%</span>
+          </div>
+          <div class="confidence-row">
+            <label>Index Finger Up</label>
+            <div class="confidence-track"><span id="bar-index-finger-up"></span></div>
+            <span id="conf-index-finger-up">0%</span>
+          </div>
+          <div class="confidence-row">
+            <label>Two Middle Fingers</label>
+            <div class="confidence-track"><span id="bar-two-middle-fingers"></span></div>
+            <span id="conf-two-middle-fingers">0%</span>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <h3>Analytics</h3>
+          <div class="status-item">
+            <span class="status-label">Detections</span>
+            <span id="detections-value">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Switches</span>
+            <span id="switches-value">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Uptime</span>
+            <span id="uptime-value">0m 0s</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Recoveries</span>
+            <span id="recoveries-value">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Tracker State</span>
+            <span id="tracker-state-value">cold_start</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Pipeline</span>
+            <span id="pipeline-value">none</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Latency</span>
+            <span id="latency-value">0 ms</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Queue Depth</span>
+            <span id="queue-depth-value">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Dropped Frames</span>
+            <span id="dropped-frames-value">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Restart Count</span>
+            <span id="restart-count-value">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Last Error Code</span>
+            <span id="last-error-code-value">none</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Runtime Source</span>
+            <span id="runtime-source-value">native_sidecar</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Learning</span>
+            <span id="learning-status-value">idle</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Model Version</span>
+            <span id="learning-model-value">none</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Online Updates</span>
+            <span id="learning-updates-value">0</span>
+          </div>
+        </div>
+
+        <div class="mapping-wrap">
+          <h3>Gesture Mapping</h3>
+          <div id="mapping-panel"></div>
+        </div>
+
+        <div class="gesture-list-wrap">
+          <h3>Gesture History</h3>
+          <ul id="gesture-history"></ul>
+        </div>
+
+        <div class="gesture-list-wrap">
+          <h3>Error Log</h3>
+          <ul id="error-log"></ul>
+        </div>
+
+        <div class="tutorial-wrap hidden" id="tutorial-wrap">
+          <h3>Quick Tutorial</h3>
+          <ul id="tutorial-list"></ul>
+        </div>
+
+        <div class="feedback-wrap">
+          <div id="feedback-panel"></div>
+        </div>
+
+        <div class="inspiration-wrap">
+          <h3>Inspiration</h3>
+          <ul>
+            <li>Hold one gesture clearly for cleaner activation.</li>
+            <li>Use calibration before long sessions.</li>
+            <li>Watch confidence bars to tune your hand angle.</li>
+            <li>Use Gesture Mapping names as your pose checklist.</li>
+          </ul>
+        </div>
+
+        <p id="status-message" class="status-message">
+          Root folder <code>meme/</code> is prioritized; unknown files require manual mapping.
+        </p>
+      </aside>
+    </main>
+
+    <section id="calibration-modal" class="calibration-modal hidden" aria-live="polite" aria-label="Calibration">
+      <div class="calibration-card">
+        <h3>Calibration Running</h3>
+        <p id="calibration-step-label" class="calibration-step-label">Step 1/3</p>
+        <p id="calibration-instruction" class="calibration-instruction">Hold your gesture steady in frame.</p>
+        <div class="calibration-progress">
+          <span id="calibration-progress-fill"></span>
+        </div>
+        <div class="calibration-footer">
+          <span id="calibration-time-remaining">Time left: 0.0s</span>
+          <button id="calibration-cancel-btn" type="button">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="./src/main.dev.js"></script>
+  </body>
+</html>

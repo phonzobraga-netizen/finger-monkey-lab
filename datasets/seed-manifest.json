@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "description": "Opt-in public seed datasets for Monkers learning bootstrap.",
+  "sources": [
+    {
+      "id": "mediapipe-hand-landmarks-demo",
+      "title": "MediaPipe Hand Landmark Sample Sequences",
+      "license": "Apache-2.0",
+      "url": "https://storage.googleapis.com/mediapipe-assets/",
+      "checksum": "",
+      "enabledByDefault": false,
+      "notes": "Placeholder manifest entry. User must opt in and confirm rights before import."
+    }
+  ]
+}
